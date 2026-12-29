@@ -115,8 +115,6 @@
     </div>
 </div>
 
-
-
 <{if $error|default:''}>
     <div class="errorMsg"><strong><{$error|default:false}></strong></div>
     <{/if}>
@@ -178,6 +176,7 @@
                 document.getElementById(target).classList.add('active');
             });
         });
+
         // start code for modal
         const table = document.getElementById('tablevalues');
         const modal = document.getElementById('wgd-details-modal');
@@ -263,7 +262,6 @@
     });
 </script>
 
-
 <{if $error|default:''}>
     <div class="errorMsg"><strong><{$error|default:false}></strong></div>
     <{/if}>
@@ -285,7 +283,7 @@
                 }
                 };
 
-                // Suchfelder pro Spalte direkt unter dem Spaltennamen (zweite Kopfzeile)
+                // Suchfelder pro Spalte direkt unter dem Spaltennamen
                 function addColumnFilters(dt) {
                     const filterRow = document.createElement('tr');
                     filterRow.className = 'wgd-filter-row';
@@ -301,19 +299,13 @@
                     input.type = 'search';
                     input.placeholder = title;
                     input.setAttribute('aria-label', title);
+                    input.dataset.column = column.index();
 
                     // Klick ins Feld soll nicht die Sortierung auslösen
                     ['click', 'mousedown', 'keydown', 'keyup'].forEach(function (evt) {
                     input.addEventListener(evt, function (e) {
                     e.stopPropagation();
                 });
-                });
-
-                    // sofort filtern bei jeder Eingabe
-                    input.addEventListener('input', function () {
-                    if (column.search() !== this.value) {
-                    column.search(this.value).draw();
-                }
                 });
 
                     th.appendChild(input);
@@ -346,7 +338,18 @@
                     }));
                 }
 
-                // bind search
+                // Delegated handler also catches inputs in DataTables' cloned header
+                document.addEventListener('input', function (e) {
+                    const input = e.target.closest('.wgd-filter-row input[data-column]');
+                    if (!input || !tables.tablevalues) return;
+
+                    const column = tables.tablevalues.column(Number(input.dataset.column));
+                    if (column.search() !== input.value) {
+                    column.search(input.value).draw();
+                }
+                });
+
+                // bind global search
                 document.addEventListener('input', function (e) {
                     if (!e.target.matches('.dt-search input')) return;
                     const dt = tables[e.target.getAttribute('aria-controls')];
@@ -365,7 +368,6 @@
                 });
                 });
 </script>
-
 
 <!-- Footer -->
 <{include file='db:wgdeveloper_admin_footer.tpl' }>
