@@ -115,8 +115,6 @@
     </div>
 </div>
 
-
-
 <{if $error|default:''}>
     <div class="errorMsg"><strong><{$error|default:false}></strong></div>
     <{/if}>
@@ -178,6 +176,7 @@
                 document.getElementById(target).classList.add('active');
             });
         });
+
         // start code for modal
         const table = document.getElementById('tablevalues');
         const modal = document.getElementById('wgd-details-modal');
@@ -263,7 +262,6 @@
     });
 </script>
 
-
 <{if $error|default:''}>
     <div class="errorMsg"><strong><{$error|default:false}></strong></div>
     <{/if}>
@@ -283,89 +281,93 @@
                 layout: {
                     bottomEnd: { paging: { firstLast: false } }
                 }
-            };
+                };
 
-            // Suchfelder pro Spalte direkt unter dem Spaltennamen (zweite Kopfzeile)
-            function addColumnFilters(dt) {
-                const filterRow = document.createElement('tr');
-                filterRow.className = 'wgd-filter-row';
+                // Suchfelder pro Spalte direkt unter dem Spaltennamen
+                function addColumnFilters(dt) {
+                    const filterRow = document.createElement('tr');
+                    filterRow.className = 'wgd-filter-row';
 
-                dt.columns().every(function () {
+                    dt.columns().every(function () {
                     const column = this;
                     const th = document.createElement('th');
 
-                    // Column 0 = actions, not able to filter
+                    // Spalte 0 = Aktionen, hier nicht filtern
                     if (column.index() !== 0) {
-                        const title = column.header().textContent.trim();
-                        const input = document.createElement('input');
-                        input.type = 'search';
-                        input.placeholder = title;
-                        input.setAttribute('aria-label', title);
+                    const title = column.header().textContent.trim();
+                    const input = document.createElement('input');
+                    input.type = 'search';
+                    input.placeholder = title;
+                    input.setAttribute('aria-label', title);
+                    input.dataset.column = column.index();
 
-                        // click into fieldm should not initiate sorting
-                        ['click', 'mousedown', 'keydown', 'keyup'].forEach(function (evt) {
-                        input.addEventListener(evt, function (e) {
-                            e.stopPropagation();
-                        });
-                    });
+                    // Klick ins Feld soll nicht die Sortierung auslösen
+                    ['click', 'mousedown', 'keydown', 'keyup'].forEach(function (evt) {
+                    input.addEventListener(evt, function (e) {
+                    e.stopPropagation();
+                });
+                });
 
-                    // filter imidiate for each entry
-                    input.addEventListener('input', function () {
-                        if (column.search() !== this.value) {
-                            column.search(this.value).draw();
-                        }
-                    });
-
-                        th.appendChild(input);
-                    }
+                    th.appendChild(input);
+                }
 
                     filterRow.appendChild(th);
                 });
 
-                // added after initiation, therefore, no sorting
-                dt.table().header().appendChild(filterRow);
-                dt.columns.adjust();
-            }
+                    // nach der Initialisierung angehängt, daher ohne Sortier-Funktion
+                    dt.table().header().appendChild(filterRow);
+                    dt.columns.adjust();
+                }
 
-            const tables = {};
+                const tables = {};
 
-            if (document.getElementById('tablevalues')) {
-                tables.tablevalues = new DataTable('#tablevalues', Object.assign({}, options, {
-                    order: [[1, 'asc']],
-                    columnDefs: [
-                        { orderable: false, searchable: false, targets: 0 },
-                        { width: '200px', targets: 0 }
-                    ]
-                }));
-                addColumnFilters(tables.tablevalues);
-            }
+                if (document.getElementById('tablevalues')) {
+                    tables.tablevalues = new DataTable('#tablevalues', Object.assign({}, options, {
+                        order: [[1, 'asc']],
+                        columnDefs: [
+                            { orderable: false, searchable: false, targets: 0 },
+                            { width: '200px', targets: 0 }
+                        ]
+                    }));
+                    addColumnFilters(tables.tablevalues);
+                }
 
-            if (document.getElementById('tablecolumns')) {
-                tables.tablecolumns = new DataTable('#tablecolumns', Object.assign({}, options, {
-                    ordering: false
-                }));
-            }
+                if (document.getElementById('tablecolumns')) {
+                    tables.tablecolumns = new DataTable('#tablecolumns', Object.assign({}, options, {
+                        ordering: false
+                    }));
+                }
 
-            // bind search
-            document.addEventListener('input', function (e) {
-                if (!e.target.matches('.dt-search input')) return;
-                const dt = tables[e.target.getAttribute('aria-controls')];
-                if (dt) {
+                // Delegated handler also catches inputs in DataTables' cloned header
+                document.addEventListener('input', function (e) {
+                    const input = e.target.closest('.wgd-filter-row input[data-column]');
+                    if (!input || !tables.tablevalues) return;
+
+                    const column = tables.tablevalues.column(Number(input.dataset.column));
+                    if (column.search() !== input.value) {
+                    column.search(input.value).draw();
+                }
+                });
+
+                // bind global search
+                document.addEventListener('input', function (e) {
+                    if (!e.target.matches('.dt-search input')) return;
+                    const dt = tables[e.target.getAttribute('aria-controls')];
+                    if (dt) {
                     dt.search(e.target.value).draw();
                 }
-            });
-
-            // calc column new when changing tab
-            document.querySelectorAll('.wgd-tab-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    setTimeout(function () {
-                        DataTable.tables({ visible: true, api: true }).columns.adjust();
-                    }, 0);
                 });
-            });
-        });
-</script>
 
+                // calc column new when changing tab
+                document.querySelectorAll('.wgd-tab-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        setTimeout(function () {
+                            DataTable.tables({ visible: true, api: true }).columns.adjust();
+                        }, 0);
+                    });
+                });
+                });
+</script>
 
 <!-- Footer -->
 <{include file='db:wgdeveloper_admin_footer.tpl' }>

@@ -102,7 +102,8 @@ class DatabaseHandler
                 );
                 continue;
             }
-            $fieldType = '<br><span class="wgd-fieldtype">type: '.$field['type'] . '</span>';
+            $type = htmlspecialchars((string) $field['type'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $fieldType = '<br><span class="wgd-fieldtype">type: ' . $type . '</span>';
             if ('longtext' === $field['type']) {
                 $form->addElement(new \XoopsFormTextArea($field['key'] . $fieldType, $field['key'],  (string)$field['value'],10, 100));
             } elseif ('int' === $field['type']
