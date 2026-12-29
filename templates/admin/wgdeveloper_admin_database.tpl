@@ -283,87 +283,87 @@
                 layout: {
                     bottomEnd: { paging: { firstLast: false } }
                 }
-                };
+            };
 
-                // Suchfelder pro Spalte direkt unter dem Spaltennamen (zweite Kopfzeile)
-                function addColumnFilters(dt) {
-                    const filterRow = document.createElement('tr');
-                    filterRow.className = 'wgd-filter-row';
+            // Suchfelder pro Spalte direkt unter dem Spaltennamen (zweite Kopfzeile)
+            function addColumnFilters(dt) {
+                const filterRow = document.createElement('tr');
+                filterRow.className = 'wgd-filter-row';
 
-                    dt.columns().every(function () {
+                dt.columns().every(function () {
                     const column = this;
                     const th = document.createElement('th');
 
-                    // Spalte 0 = Aktionen, hier nicht filtern
+                    // Column 0 = actions, not able to filter
                     if (column.index() !== 0) {
-                    const title = column.header().textContent.trim();
-                    const input = document.createElement('input');
-                    input.type = 'search';
-                    input.placeholder = title;
-                    input.setAttribute('aria-label', title);
+                        const title = column.header().textContent.trim();
+                        const input = document.createElement('input');
+                        input.type = 'search';
+                        input.placeholder = title;
+                        input.setAttribute('aria-label', title);
 
-                    // Klick ins Feld soll nicht die Sortierung auslösen
-                    ['click', 'mousedown', 'keydown', 'keyup'].forEach(function (evt) {
-                    input.addEventListener(evt, function (e) {
-                    e.stopPropagation();
-                });
-                });
+                        // click into fieldm should not initiate sorting
+                        ['click', 'mousedown', 'keydown', 'keyup'].forEach(function (evt) {
+                        input.addEventListener(evt, function (e) {
+                            e.stopPropagation();
+                        });
+                    });
 
-                    // sofort filtern bei jeder Eingabe
+                    // filter imidiate for each entry
                     input.addEventListener('input', function () {
-                    if (column.search() !== this.value) {
-                    column.search(this.value).draw();
-                }
-                });
+                        if (column.search() !== this.value) {
+                            column.search(this.value).draw();
+                        }
+                    });
 
-                    th.appendChild(input);
-                }
+                        th.appendChild(input);
+                    }
 
                     filterRow.appendChild(th);
                 });
 
-                    // nach der Initialisierung angehängt, daher ohne Sortier-Funktion
-                    dt.table().header().appendChild(filterRow);
-                    dt.columns.adjust();
-                }
+                // added after initiation, therefore, no sorting
+                dt.table().header().appendChild(filterRow);
+                dt.columns.adjust();
+            }
 
-                const tables = {};
+            const tables = {};
 
-                if (document.getElementById('tablevalues')) {
-                    tables.tablevalues = new DataTable('#tablevalues', Object.assign({}, options, {
-                        order: [[1, 'asc']],
-                        columnDefs: [
-                            { orderable: false, searchable: false, targets: 0 },
-                            { width: '200px', targets: 0 }
-                        ]
-                    }));
-                    addColumnFilters(tables.tablevalues);
-                }
+            if (document.getElementById('tablevalues')) {
+                tables.tablevalues = new DataTable('#tablevalues', Object.assign({}, options, {
+                    order: [[1, 'asc']],
+                    columnDefs: [
+                        { orderable: false, searchable: false, targets: 0 },
+                        { width: '200px', targets: 0 }
+                    ]
+                }));
+                addColumnFilters(tables.tablevalues);
+            }
 
-                if (document.getElementById('tablecolumns')) {
-                    tables.tablecolumns = new DataTable('#tablecolumns', Object.assign({}, options, {
-                        ordering: false
-                    }));
-                }
+            if (document.getElementById('tablecolumns')) {
+                tables.tablecolumns = new DataTable('#tablecolumns', Object.assign({}, options, {
+                    ordering: false
+                }));
+            }
 
-                // bind search
-                document.addEventListener('input', function (e) {
-                    if (!e.target.matches('.dt-search input')) return;
-                    const dt = tables[e.target.getAttribute('aria-controls')];
-                    if (dt) {
+            // bind search
+            document.addEventListener('input', function (e) {
+                if (!e.target.matches('.dt-search input')) return;
+                const dt = tables[e.target.getAttribute('aria-controls')];
+                if (dt) {
                     dt.search(e.target.value).draw();
                 }
-                });
+            });
 
-                // calc column new when changing tab
-                document.querySelectorAll('.wgd-tab-btn').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        setTimeout(function () {
-                            DataTable.tables({ visible: true, api: true }).columns.adjust();
-                        }, 0);
-                    });
+            // calc column new when changing tab
+            document.querySelectorAll('.wgd-tab-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    setTimeout(function () {
+                        DataTable.tables({ visible: true, api: true }).columns.adjust();
+                    }, 0);
                 });
-                });
+            });
+        });
 </script>
 
 
